@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Sederhana</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#1f2430; --user:#2f6fed; --bot:#e6e9ef; --border:#d6dae2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14161a; --card:#1d2026; --text:#e8eaee; --user:#3b78f0; --bot:#2a2e36; --border:#363b45; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif;
+         display:flex; justify-content:center; padding:16px; }
+  .chat { width:100%; max-width:520px; height:90vh; background:var(--card); border:1px solid var(--border);
+          border-radius:12px; display:flex; flex-direction:column; overflow:hidden; }
+  header { padding:14px 16px; font-weight:600; border-bottom:1px solid var(--border); }
+  #pesan { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .bubble { max-width:80%; padding:9px 13px; border-radius:14px; line-height:1.4; word-wrap:break-word; }
+  .bot { background:var(--bot); align-self:flex-start; }
+  .user { background:var(--user); color:#fff; align-self:flex-end; }
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid var(--border); }
+  input { flex:1; padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+          background:var(--bg); color:var(--text); font-size:16px; }
+  button { padding:10px 16px; border:0; border-radius:8px; background:var(--user); color:#fff;
+           font-size:16px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="chat">
+  <header>Chatbot Sederhana</header>
+  <div id="pesan"></div>
+  <form id="form">
+    <input id="input" type="text" placeholder="Ketik pesan..." autocomplete="off" autofocus>
+    <button type="submit">Kirim</button>
+  </form>
+</div>
+
+<script>
+  // Kumpulan kata kunci dan jawaban (sama seperti versi Python)
+  const RESPONS = [
+    { kunci: ["halo", "hai", "hi", "selamat pagi", "selamat siang", "selamat malam"],
+      jawab: ["Halo! Ada yang bisa saya bantu?", "Hai! Senang bertemu denganmu."] },
+    { kunci: ["apa kabar", "gimana kabar", "kabarmu"],
+      jawab: ["Kabar saya baik, terima kasih sudah bertanya. Kamu sendiri bagaimana?",
+              "Baik! Semoga kamu juga sedang baik-baik saja."] },
+    { kunci: ["nama kamu", "siapa kamu", "namamu"],
+      jawab: ["Saya chatbot sederhana yang dibuat dengan Python dan JavaScript."] },
+    { kunci: ["terima kasih", "makasih", "thanks"],
+      jawab: ["Sama-sama!", "Dengan senang hati."] },
+    { kunci: ["bantuan", "help", "bisa apa"],
+      jawab: ["Saya bisa menyapa, menjawab pertanyaan sederhana, dan memberi tahu jam atau tanggal. Coba ketik 'jam berapa' atau 'tanggal berapa'."] }
+  ];
+
+  function cariJawaban(pesan) {
+    pesan = pesan.toLowerCase().trim();
+    const sekarang = new Date();
+
+    if (pesan.includes("jam berapa") || pesan.includes("pukul berapa")) {
+      return "Sekarang pukul " + sekarang.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + ".";
+    }
+    if (pesan.includes("tanggal berapa") || pesan.includes("hari apa")) {
+      return "Hari ini " + sekarang.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
+    }
+    for (const item of RESPONS) {
+      for (const kata of item.kunci) {
+        if (pesan.includes(kata)) {
+          return item.jawab[Math.floor(Math.random() * item.jawab.length)];
+        }
+      }
+    }
+    return "Maaf, saya belum mengerti maksudmu. Coba ketik 'bantuan' untuk melihat apa yang bisa saya lakukan.";
+  }
+
+  const kotak = document.getElementById("pesan");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+
+  function tambah(teks, pengirim) {
+    const el = document.createElement("div");
+    el.className = "bubble " + pengirim;
+    el.textContent = teks;
+    kotak.appendChild(el);
+    kotak.scrollTop = kotak.scrollHeight;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const teks = input.value.trim();
+    if (!teks) return;
+    tambah(teks, "user");
+    input.value = "";
+    setTimeout(function () { tambah(cariJawaban(teks), "bot"); }, 400);
+  });
+
+  tambah("Halo! Silakan ketik pesan untuk memulai. Ketik 'bantuan' kalau bingung.", "bot");
+</script>
+</body>
+</html>
